@@ -13,11 +13,17 @@
       ;(function () {
         document.documentElement.classList.add('js')
         var d = document.documentElement
-        // The VB intro: once per session (?intro=off skips it, ?intro=force replays it).
+        // The VB intro plays on every load and reload (Cmd+R, Cmd+Shift+R). It is
+        // skipped for Back/Forward and when arriving from another page of this site
+        // (e.g. "← portfolio" on a project page). ?intro=force / ?intro=off override.
         var q = location.search
+        var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}
+        var internal = false
         try {
-          if (!/[?&]intro=off/.test(q) && (/[?&]intro=force/.test(q) || !sessionStorage.getItem('vb-intro'))) d.classList.add('intro-on')
+          internal = !!document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname !== location.pathname
         } catch (e) {}
+        var skip = nav.type === 'back_forward' || (nav.type !== 'reload' && internal)
+        if (!/[?&]intro=off/.test(q) && (/[?&]intro=force/.test(q) || !skip)) d.classList.add('intro-on')
       })()
     </script>
     <script type="module" src="/src/main.js"></script>

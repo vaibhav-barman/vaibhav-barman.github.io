@@ -82,7 +82,7 @@ export function hero(d) {
         ${d.location ? `<span class="hm-r">${esc(d.location)}</span>` : ''}
       </p>
       <div class="hero-main">
-        <h1 id="hero-title" class="hero-name chrome sheen">${esc(d.firstName)} <strong>${esc(d.lastName)}</strong></h1>
+        <h1 id="hero-title" class="hero-name" aria-label="${esc(d.name)}"><strong>${esc(d.firstName)}</strong> <span class="hn-last">${[...d.lastName].map((c) => `<span>${esc(c)}</span>`).join('')}</span></h1>
         <p class="hero-sub">${esc(d.subtitle)}</p>
         <div class="rule" aria-hidden="true"></div>
         <p class="hero-term"><span class="typed" data-lines="${esc(JSON.stringify(d.taglines))}">${esc(d.taglines[0])}</span><span class="caret" aria-hidden="true"></span></p>

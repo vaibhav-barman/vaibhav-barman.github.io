@@ -3,6 +3,9 @@
  * gliding along behind the pen, then a silver seam is drawn corner to corner
  * and the screen splits along it, the two halves easing apart to show the site.
  *
+ * It plays on every load and reload; the head script in index.html skips it
+ * for Back/Forward and for arrivals from another page of this site.
+ *
  * Smoothness: every moving part animates only transform and opacity (CSS
  * animations + the Web Animations API), so the browser runs them on the
  * compositor and they keep 60 fps while three.js downloads and compiles on the
@@ -28,7 +31,7 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
     el?.remove()
     return Promise.resolve()
   }
-  const { startMs, letterMs, writeMs, holdMinMs, holdMaxMs, openMs, storageKey } = config.intro
+  const { startMs, letterMs, writeMs, holdMinMs, holdMaxMs, openMs } = config.intro
   const calm = state.reducedMotion
   const start = performance.now()
   const marks = [...el.querySelectorAll('.intro-mark')] // one per half, kept in step
@@ -85,11 +88,6 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
   const open = () => {
     if (opened) return
     opened = true
-    try {
-      sessionStorage.setItem(storageKey, '1')
-    } catch {
-      /* storage blocked: it just plays again next time */
-    }
     caretAnims.forEach((a) => a.cancel()) // stop the blink; the caret keeps its place and fades
     carets.forEach((c) => c.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }))
     el.classList.add('is-typing', 'is-open')
