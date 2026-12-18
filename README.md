@@ -17,7 +17,7 @@ The look is the one on the [GitHub profile README](https://github.com/vaibhav-ba
 
 | # | Section | What it is |
 |---|---|---|
-| | **Hero** | A liquid-chrome blob lit by a custom studio environment, with the nine projects orbiting it on dashed rings. Hover (or tap) a node to highlight it; click (or tap again) to open the repo. Name in chrome type, the subtitle, a typed line cycling short taglines, and the availability status. |
+| | **Hero** | A liquid-chrome blob lit by a custom studio environment, with the eleven projects orbiting it on dashed rings. Hover (or tap) a node to highlight it; click (or tap again) to open the repo. Name in chrome type, the subtitle, a typed line cycling short taglines, and the availability status. |
 | 01 | **Whoami** | A terminal-style manifest card whose rows fade in on scroll, plus an optional "open shell" (see below). |
 | 02 | **Flagship builds** | One large card per flagship, each with an animated pipeline diagram: nodes over a perspective grid with glowing packets running the agent's real routes. |
 | 03 | **More builds** | A grid of cards, each with a small rotating wireframe solid. |

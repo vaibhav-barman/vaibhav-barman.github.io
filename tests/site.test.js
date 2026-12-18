@@ -96,11 +96,11 @@ describe('hero', () => {
     const lines = JSON.parse(hero.match(/data-lines="([^"]+)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&gt;/g, '>').replace(/&lt;/g, '<'))
     expect(lines).toEqual(d.taglines)
   })
-  it('lists all nine showcased builds as links (the 3D nodes are built from these)', () => {
+  it('lists all eleven showcased builds as links (the 3D nodes are built from these)', () => {
     const links = [...hero.matchAll(/<a href="([^"]+)"[^>]*data-node="([^"]+)" data-ring="(\d)"/g)]
-    expect(links).toHaveLength(9)
-    expect(links.map((m) => m[3]).join('')).toBe('000111111')
-    expect(links[0][1]).toBe('https://github.com/vaibhav-barman/blog-wriring-agent')
+    expect(links).toHaveLength(11)
+    expect(links.map((m) => m[3]).join('')).toBe('00000111111')
+    expect(links[0][1]).toBe('https://github.com/vaibhav-barman/triagent')
     expect(links.map((m) => m[2])).toEqual([...d.flagships, ...d.moreBuilds].map((p) => p.slug))
   })
   it('stands in for 3D with an animated chrome sphere, and has GitHub, LinkedIn and Resume links', () => {
@@ -151,7 +151,9 @@ describe('02 flagship builds', () => {
   const pr = slice('<section id="projects"', '<section id="builds"')
   const cards = pr.split('<article class="flagship panel"').slice(1)
   it('has one large card per flagship, linking to the real repos', () => {
-    expect(cards).toHaveLength(3)
+    expect(cards).toHaveLength(5)
+    expect(pr).toContain('href="https://github.com/vaibhav-barman/triagent"')
+    expect(pr).toContain('href="https://github.com/vaibhav-barman/twelfthman"')
     expect(pr).toContain('href="https://github.com/vaibhav-barman/blog-wriring-agent"')
     expect(pr).toContain('href="https://github.com/vaibhav-barman/self-rag"')
     expect(pr).toContain('href="https://github.com/vaibhav-barman/corrective-rag"')
@@ -175,7 +177,7 @@ describe('02 flagship builds', () => {
     }
   })
   it('shows facts, highlights and stack from the JSON, and nothing the code does not do', () => {
-    const [blog, self, crag] = cards
+    const [, , blog, self, crag] = cards
     expect(blog).toContain('Send per section')
     expect(blog).toContain('worker N')
     expect(blog).toContain('Tavily')

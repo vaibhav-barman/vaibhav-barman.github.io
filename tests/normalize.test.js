@@ -82,9 +82,9 @@ describe('normalize', () => {
   })
 
   it('splits the home page into flagships and more builds, in the author\'s order', () => {
-    expect(d.flagships.map((p) => p.title)).toEqual(['Blog Writing Agent', 'Self-RAG', 'Corrective RAG'])
+    expect(d.flagships.map((p) => p.title)).toEqual(['Triagent', 'TwelfthMan', 'Blog Writing Agent', 'Self-RAG', 'Corrective RAG'])
     expect(d.moreBuilds.map((p) => p.title)).toEqual(['GitCommit AI', 'LocalForge-AI', 'Glossa', 'AI Payment Recovery Agent', 'GNews MCP Server', 'Odyssey RAG'])
-    expect([...d.flagships, ...d.moreBuilds].map((p) => p.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect([...d.flagships, ...d.moreBuilds].map((p) => p.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
     expect(d.flagships.every((p) => p.graph && p.pagePath)).toBe(true)
     // every showcased build has a wireframe solid; the rest stay out of the home page but in the model
     expect(d.moreBuilds.every((p) => p.solid)).toBe(true)
