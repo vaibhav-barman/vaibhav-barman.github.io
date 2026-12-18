@@ -60,7 +60,7 @@ export const config = {
    * along the diagonal. Once per browser session; ?intro=off skips it,
    * ?intro=force replays it.
    */
-  intro: { letters: 'VB', storageKey: 'vb-intro', letterMs: 380, holdMinMs: 1250, holdMaxMs: 3000 },
+  intro: { letters: 'VB', storageKey: 'vb-intro', startMs: 400, letterMs: 900, writeMs: 900, holdMinMs: 2700, holdMaxMs: 4500, openMs: 2400 },
 
   footer: { end: 'END OF TRANSMISSION' },
 
