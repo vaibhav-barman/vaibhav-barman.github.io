@@ -69,7 +69,7 @@ try {
     check('dust is 500 points or fewer', i.dust <= 500, `${i.dust}`)
     check('bloom runs at reduced resolution', i.bloomScale > 0 && i.bloomScale <= 0.5, `scale ${i.bloomScale}`)
     check('whole frame stays under 40k triangles and 50 draw calls', i.triangles < 40000 && i.drawCalls < 50, `${i.triangles} tris, ${i.drawCalls} calls`)
-    check('nine project nodes orbit (3 flagships + 6 builds)', i.nodes.length === 9 && i.nodes.filter((n) => n.ring === 0).length === 3)
+    check('eleven project nodes orbit (5 flagships + 6 builds)', i.nodes.length === 11 && i.nodes.filter((n) => n.ring === 0).length === 5)
     check('the animation is running', i.running === true, `~${i.frameMs}ms/frame in software GL`)
     check('has-3d class is set (canvas fades in over the SVG sphere)', await page.eval(`document.documentElement.classList.contains('has-3d')`))
 
@@ -139,7 +139,7 @@ try {
       check('moving away clears the highlight', (await info(page)).focus === -1)
     }
     const flagshipLabels = await page.eval(`[...document.querySelectorAll('.node-label.main')].map((l) => l.style.transform !== '').length`)
-    check('the three flagship labels are always shown on desktop', flagshipLabels === 3, `${flagshipLabels}`)
+    check('the five flagship labels are always shown on desktop', flagshipLabels === 5, `${flagshipLabels}`)
     check('no script errors', page.errors.filter((e) => !/KHR_parallel_shader_compile/.test(e)).length === 0, page.errors.join(' | ').slice(0, 200))
     page.close()
   }

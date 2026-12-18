@@ -13,6 +13,7 @@ import { initFx } from './ui/fx.js'
 import { initSolids } from './ui/solids.js'
 import { initShell } from './ui/shell.js'
 import { initScene } from './ui/scene-loader.js'
+import { initIntro } from './ui/intro.js'
 import { registerServiceWorker } from './pwa/register.js'
 
 initNav()
@@ -22,5 +23,5 @@ initTyped()
 initFx()
 initSolids()
 initShell()
-initScene()
+initIntro({ sceneReady: initScene() })
 registerServiceWorker()

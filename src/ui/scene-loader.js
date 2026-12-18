@@ -51,19 +51,24 @@ function webglUsable(force) {
   return probed
 }
 
-/** After first paint, when the browser is idle (or soon after, if it never is). */
-function whenIdle(fn) {
-  const go = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 250))
-  if (document.readyState === 'complete') requestAnimationFrame(() => requestAnimationFrame(go))
-  else addEventListener('load', () => requestAnimationFrame(go), { once: true })
+/**
+ * Right after first paint. It used to wait for window 'load' (every image and
+ * font on this long page) and then an idle callback, which held the 3D back by
+ * a second or more; the chunk is fetched in parallel with the rest now.
+ * While the intro is up, start at once: it compiles behind the curtain.
+ */
+function soon(fn, now) {
+  if (now) return fn()
+  requestAnimationFrame(() => requestAnimationFrame(() => fn()))
 }
 
+/** Returns a promise that settles once the scene is running (or known not to start). */
 export function initScene() {
   const mode = new URLSearchParams(location.search).get('scene')
   const host = document.querySelector('.hero-stage')
   const toggle = document.getElementById('toggle-3d')
   state.threeD = { enabled: false, available: mode !== 'off' && Boolean(host) }
-  if (mode === 'off' || !host) return
+  if (mode === 'off' || !host) return Promise.resolve()
 
   const mobile = mode === 'lite' || matchMedia('(pointer: coarse)').matches || innerWidth < 768
   const pref = readPref()
@@ -109,10 +114,11 @@ export function initScene() {
 
   bus.on('3d', (on) => set(on))
   toggle?.addEventListener('click', () => set(!state.threeD.enabled))
-  if (state.threeD.enabled) whenIdle(load)
-  else if (toggle && webglUsable(mode === 'force')) {
+  if (state.threeD.enabled) return new Promise((resolve) => soon(() => load().then(resolve, resolve), document.documentElement.classList.contains('intro-on')))
+  if (toggle && webglUsable(mode === 'force')) {
     toggle.hidden = false
     toggle.textContent = '3D: off'
     toggle.setAttribute('aria-pressed', 'false')
   }
+  return Promise.resolve()
 }

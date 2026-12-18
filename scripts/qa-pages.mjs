@@ -146,7 +146,7 @@ try {
     })()`).catch(() => null)
     // With scripts disabled Runtime.evaluate still works through CDP.
     check('nothing is hidden by the reveal animation', r && r.total > 0 && r.hidden === 0, r && `${r.hidden}/${r.total} hidden`)
-    check('name, three flagships and the chrome sphere are all there', r && r.name && r.flagships === 3 && r.fallback === '1')
+    check('name, five flagships and the chrome sphere are all there', r && r.name && r.flagships === 5 && r.fallback === '1')
     check('the shell button stays hidden (it needs JS)', r && r.shell === 'none', r && r.shell)
     page.close()
   }
@@ -171,7 +171,7 @@ try {
     await page.send('Page.reload')
     await sleep(2500)
     const r = await page.eval(`({ title: document.title, name: document.querySelector('.hero-name')?.textContent?.trim().replace(/\\s+/g, ' '), flagships: document.querySelectorAll('.flagship').length })`)
-    check('offline reload still shows the whole portfolio', r.name === 'Vaibhav Barman' && r.flagships === 3, `${r.title}`)
+    check('offline reload still shows the whole portfolio', r.name === 'Vaibhav Barman' && r.flagships === 5, `${r.title}`)
     page.close()
   }
 
@@ -192,7 +192,7 @@ try {
     check(`${label}: it boots and prints the manifest, principle included`, /IDENTITY\.LOAD\(\)/.test(out) && /checks over model opinion/.test(out), out.replace(/\s+/g, ' ').slice(0, 90))
     await page.eval(`(() => { const i = document.getElementById('term-input'); i.value = 'projects 2'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })()`)
     await sleep(600)
-    check(`${label}: commands run (projects 2 → Self-RAG)`, /Self-RAG/.test(await page.eval(`document.querySelector('.term-log').textContent`)))
+    check(`${label}: commands run (projects 2 → TwelfthMan)`, /TwelfthMan/.test(await page.eval(`document.querySelector('.term-log').textContent`)))
     await page.eval(`(() => { const i = document.getElementById('term-input'); i.value = 'theme blue'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })()`)
     await sleep(500)
     check(`${label}: the old green/blue theme command is gone`, /not found|unknown|did you mean/i.test(await page.eval(`document.querySelector('.term-log').textContent`)))
