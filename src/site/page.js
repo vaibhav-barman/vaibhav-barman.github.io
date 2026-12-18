@@ -82,7 +82,7 @@ export function hero(d) {
         ${d.location ? `<span class="hm-r">${esc(d.location)}</span>` : ''}
       </p>
       <div class="hero-main">
-        <h1 id="hero-title" class="hero-name" aria-label="${esc(d.name)}"><strong>${esc(d.firstName)}</strong> <span class="hn-last">${[...d.lastName].map((c) => `<span>${esc(c)}</span>`).join('')}</span></h1>
+        <h1 id="hero-title" class="hero-name"><strong>${esc(d.firstName)}</strong> <span class="hn-last">${esc(d.lastName)}</span></h1>
         <p class="hero-sub">${esc(d.subtitle)}</p>
         <div class="rule" aria-hidden="true"></div>
         <p class="hero-term"><span class="typed" data-lines="${esc(JSON.stringify(d.taglines))}">${esc(d.taglines[0])}</span><span class="caret" aria-hidden="true"></span></p>
@@ -333,7 +333,7 @@ export function footer(d, { home = '' } = {}) {
  * html.intro-on; src/ui/intro.js plays it and removes it.
  */
 export function intro() {
-  const mark = `<span class="intro-mark">${[...config.intro.letters].map((c, i) => `<span class="intro-l" style="--i:${i}"><span class="intro-g">${esc(c)}</span></span>`).join('')}<i class="intro-caret"></i></span>`
+  const mark = `<span class="intro-mark">${[...config.intro.letters].map((c, i) => `<span class="intro-l" style="--i:${i}"><span class="intro-g">${esc(c)}</span></span>`).join('')}</span>`
   return `<div class="intro" id="intro" aria-hidden="true">
     <div class="intro-half intro-a">${mark}</div>
     <div class="intro-half intro-b">${mark}</div>

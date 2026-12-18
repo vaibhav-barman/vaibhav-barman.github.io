@@ -1,6 +1,5 @@
 /**
- * The intro: "VB" is written out in script, letter by letter, with a caret
- * gliding along behind the pen, then a silver seam is drawn corner to corner
+ * The intro: "VB" is written out in script, letter by letter, then a silver seam is drawn corner to corner
  * and the screen splits along it, the two halves easing apart to show the site.
  *
  * It plays on every load and reload; the head script in index.html skips it
@@ -22,7 +21,6 @@ import { config } from '../config.js'
 import { state } from './bus.js'
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const EASE = 'cubic-bezier(0.45, 0.05, 0.25, 1)'
 
 export function initIntro({ sceneReady = Promise.resolve() } = {}) {
   const root = document.documentElement
@@ -35,10 +33,8 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
   const calm = state.reducedMotion
   const start = performance.now()
   const marks = [...el.querySelectorAll('.intro-mark')] // one per half, kept in step
-  const carets = marks.map((m) => m.querySelector('.intro-caret'))
   const count = marks[0].querySelectorAll('.intro-g').length
   const writingEnds = startMs + (count - 1) * letterMs + writeMs
-  let caretAnims = []
   let opened = false
   let done
 
@@ -67,29 +63,9 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
     done()
   }
 
-  /** The caret: blinks, then glides to the end of each letter as it is written. */
-  const runCaret = () => {
-    const g = [...marks[0].querySelectorAll('.intro-g')]
-    const gap = 6
-    const x = (n) => (n < 0 ? g[0].offsetLeft - gap * 2 : g[n].offsetLeft + g[n].offsetWidth + gap)
-    const frames = [{ transform: `translateX(${x(-1)}px)`, offset: 0 }]
-    for (let i = 0; i < count; i++) {
-      const from = (startMs + i * letterMs) / writingEnds
-      const to = (startMs + i * letterMs + writeMs) / writingEnds
-      frames.push({ transform: `translateX(${x(i - 1)}px)`, offset: Math.max(from, frames.at(-1).offset), easing: EASE })
-      frames.push({ transform: `translateX(${x(i)}px)`, offset: Math.min(1, Math.max(to, frames.at(-1).offset)) })
-    }
-    carets.forEach((c) => c.animate(frames, { duration: writingEnds, fill: 'forwards' }))
-    caretAnims = carets.map((c) =>
-      c.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], { duration: 1000, iterations: Infinity }),
-    )
-  }
-
   const open = () => {
     if (opened) return
     opened = true
-    caretAnims.forEach((a) => a.cancel()) // stop the blink; the caret keeps its place and fades
-    carets.forEach((c) => c.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }))
     el.classList.add('is-typing', 'is-open')
     el.addEventListener('animationend', (e) => e.animationName === 'intro-done' && cleanup())
     setTimeout(cleanup, (calm ? 600 : openMs) + 800) // in case animationend never fires
@@ -100,7 +76,7 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
       try {
         a.finish()
       } catch {
-        /* the endless caret blink can't finish; open() cancels it */
+        /* an animation that can't finish is left to the split */
       }
     }
     open()
@@ -110,11 +86,10 @@ export function initIntro({ sceneReady = Promise.resolve() } = {}) {
 
   if (calm) el.classList.add('is-calm')
   ;(async () => {
-    // the font is inlined; wait (briefly) until it is decoded so the letters and caret are measured right
+    // the font is inlined; wait (briefly) until it is decoded so the writing starts with the real letters
     await Promise.race([document.fonts?.load(`100px "VB Script"`, config.intro.letters) ?? Promise.resolve(), wait(400)])
     if (opened) return
     el.classList.add('is-typing')
-    if (!calm) runCaret()
     const writing = calm ? startMs + count * 300 + 600 : writingEnds
     const elapsed = performance.now() - start
     await Promise.race([

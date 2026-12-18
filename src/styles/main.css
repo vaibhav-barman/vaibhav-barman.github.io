@@ -582,20 +582,17 @@ main:focus {
   padding-top: 28px;
 }
 .hero-name {
-  /* the first name in heavy chrome; the last name hairline-thin, its letters
-     spread so it ends exactly under the first name's last letter */
-  display: inline-flex;
-  flex-direction: column;
+  /* one name, two weights: the same size, tracking and chrome on both lines,
+     the first name heavy and the last name light */
   margin: 0;
   font-size: clamp(44px, 11vw, 112px);
+  letter-spacing: 0.06em;
   line-height: 0.95;
   text-transform: uppercase;
 }
-.hero-name strong {
+.hero-name strong,
+.hero-name .hn-last {
   display: block;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  margin-right: -0.04em; /* no trailing tracking, so the spread line lines up with the last letter */
   /* chrome banding like the sphere: bright top, dark horizon line, bright lower half; a light sweep passes over it */
   background-image:
     linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%),
@@ -609,16 +606,12 @@ main:focus {
   -webkit-text-fill-color: transparent;
   animation: name-sweep 7s ease-in-out infinite;
 }
+.hero-name strong {
+  font-weight: 800;
+}
 .hero-name .hn-last {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.14em;
-  padding-top: 0.16em;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  font-weight: 100;
-  font-size: 0.62em;
-  line-height: 1;
-  color: #d4d4d4;
+  font-weight: 300;
+  animation-delay: 0.35s; /* the sweep crosses the second line just after the first */
 }
 @keyframes name-sweep {
   0% {
@@ -1966,6 +1959,7 @@ kbd {
   }
   .chrome.sheen,
   .hero-name strong,
+  .hero-name .hn-last,
   .dot,
   .caret,
   .rule::after,
@@ -2077,18 +2071,6 @@ html.intro-on .intro {
 .is-typing .intro-mark::before {
   opacity: 1;
 }
-.intro-caret {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 2px;
-  height: 0.6em;
-  margin-top: -0.3em;
-  background: #e8e8e8;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
-  opacity: 0;
-  will-change: transform, opacity;
-}
 .intro-seam {
   position: absolute;
   top: 0;
@@ -2106,10 +2088,7 @@ html.intro-on .intro.is-open {
   pointer-events: none;
   animation: intro-done 0.01s var(--open) forwards;
 }
-.is-open .intro-caret {
-  animation: intro-out 0.4s ease forwards;
-}
-.is-open .intro-seam {
+.is-open .is-open .intro-seam {
   animation:
     intro-seam 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards,
     intro-out 0.7s ease 1.1s forwards;
