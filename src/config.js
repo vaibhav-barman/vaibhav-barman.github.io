@@ -52,6 +52,16 @@ export const config = {
   /** The terminal-style card in the whoami section. */
   whoami: { command: 'whoami --verbose', done: 'IDENTITY.LOAD() · OK', shell: '› open shell', shellClose: '× close shell' },
 
+  /** The resume PDF in public/ (hero button and contact row). */
+  resume: { pdf: '/Vaibhav_Barman_Resume.pdf', label: 'Resume' },
+
+  /**
+   * The intro on the home page: "VB" written in script, then the screen splits
+   * along the diagonal. Once per browser session; ?intro=off skips it,
+   * ?intro=force replays it.
+   */
+  intro: { letters: 'VB', storageKey: 'vb-intro', letterMs: 380, holdMinMs: 1250, holdMaxMs: 3000 },
+
   footer: { end: 'END OF TRANSMISSION' },
 
   terminal: {

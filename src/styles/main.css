@@ -1014,18 +1014,20 @@ main:focus {
   font-size: 16px;
   line-height: 1.7;
 }
-.shell {
-  margin-top: 28px;
+#shell-mount:not(:empty) {
+  scroll-margin-top: 88px;
 }
+/* sits in .hero-links, styled like the links beside it */
 .shell-open {
   min-height: 44px;
-  padding: 11px 16px;
+  padding: 11px 14px;
   border: 1px solid var(--line-hi);
   border-radius: 3px;
   background: rgba(0, 0, 0, 0.5);
   color: var(--text);
-  font: 400 12px/1 var(--font-mono);
-  letter-spacing: 0.16em;
+  font: 400 11px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   cursor: pointer;
   transition:
     border-color 0.2s,
@@ -1965,5 +1967,177 @@ kbd {
   .clink,
   .hero-projects a {
     transition: none;
+  }
+}
+
+/* ---------- the intro: VB in script, then a diagonal split (src/ui/intro.js) ---------- */
+@font-face {
+  /* Great Vibes (SIL OFL 1.1, see great-vibes-OFL.txt), subset to "V" and "B" only, ~3 kB, inlined */
+  font-family: 'VB Script';
+  src: url('./great-vibes-vb.woff2') format('woff2');
+  font-display: block;
+}
+.intro {
+  display: none;
+}
+html.intro-on {
+  overflow: hidden;
+  /* if the script never runs, give the page back after a few seconds */
+  animation: intro-unlock 0s 6s forwards;
+}
+html.intro-on .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  animation: intro-failsafe 0.4s 6s forwards;
+}
+.intro-half {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, #121212 0%, #050505 55%, #000 100%);
+  will-change: transform;
+}
+/* cut corner to corner (top right to bottom left); a 2px overlap hides the seam */
+.intro-a {
+  clip-path: polygon(0 0, calc(100% + 2px) 0, 0 calc(100% + 2px));
+}
+.intro-b {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, -2px calc(100% - 0px), calc(100% - 0px) -2px);
+}
+.intro-mark {
+  display: inline-flex;
+  align-items: center;
+  font: 400 clamp(120px, 24vw, 250px) / 1 'VB Script', cursive;
+  user-select: none;
+}
+.intro-l {
+  display: none;
+  /* room for the swashes, which reach well outside the letter box */
+  padding: 0.18em 0.28em 0.26em;
+  margin: 0 -0.3em;
+  background: linear-gradient(172deg, #ffffff 0%, #b9b9b9 30%, #f4f4f4 48%, #6d6d6d 66%, #d9d9d9 84%, #8a8a8a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.14));
+}
+.intro-l.on {
+  display: inline-block;
+  animation: intro-write 0.46s cubic-bezier(0.55, 0.05, 0.3, 1) both;
+}
+.intro-caret {
+  width: 2px;
+  height: 0.62em;
+  margin-left: 0.12em;
+  background: #e8e8e8;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  animation: intro-blink 0.9s steps(1) infinite;
+}
+.intro-seam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.intro-seam line {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}
+html.intro-on .intro.is-open {
+  pointer-events: none;
+  animation: intro-done 0.01s 1.15s forwards;
+}
+.is-open .intro-caret {
+  animation: intro-out 0.2s forwards;
+}
+.is-open .intro-seam line {
+  animation:
+    intro-seam 0.3s cubic-bezier(0.7, 0, 0.3, 1) forwards,
+    intro-out 0.3s 0.5s forwards;
+}
+.is-open .intro-a {
+  animation: intro-split-a 0.85s 0.28s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.is-open .intro-b {
+  animation: intro-split-b 0.85s 0.28s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+/* reduced motion: fade in, fade out, no split */
+.is-calm .intro-l.on {
+  animation: intro-in 0.3s both;
+}
+.is-calm .intro-caret {
+  animation: none;
+}
+html.intro-on .intro.is-calm.is-open {
+  animation:
+    intro-out 0.45s forwards,
+    intro-done 0.01s 0.45s forwards;
+}
+.is-calm.is-open .intro-half,
+.is-calm.is-open .intro-seam line {
+  animation: none;
+}
+@keyframes intro-write {
+  from {
+    clip-path: inset(-10% 100% -10% -10%);
+    transform: translateY(0.04em);
+  }
+  to {
+    clip-path: inset(-10% -10% -10% -10%);
+    transform: none;
+  }
+}
+@keyframes intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes intro-seam {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes intro-split-a {
+  to {
+    transform: translate(-56%, -56%);
+  }
+}
+@keyframes intro-split-b {
+  to {
+    transform: translate(56%, 56%);
+  }
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-done {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes intro-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-unlock {
+  to {
+    overflow: visible;
   }
 }

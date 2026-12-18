@@ -10,7 +10,15 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <script>
-      document.documentElement.classList.add('js')
+      ;(function () {
+        document.documentElement.classList.add('js')
+        var d = document.documentElement
+        // The VB intro: once per session (?intro=off skips it, ?intro=force replays it).
+        var q = location.search
+        try {
+          if (!/[?&]intro=off/.test(q) && (/[?&]intro=force/.test(q) || !sessionStorage.getItem('vb-intro'))) d.classList.add('intro-on')
+        } catch (e) {}
+      })()
     </script>
     <script type="module" src="/src/main.js"></script>
   </head>

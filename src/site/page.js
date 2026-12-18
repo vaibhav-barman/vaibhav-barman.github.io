@@ -69,7 +69,7 @@ export function hero(d) {
   const role = d.manifest.find((r) => r.key === 'role')?.value ?? ''
   const tail = role.split('·')[1]?.trim()
   const showcased = [...d.flagships, ...d.moreBuilds]
-  const links = [d.github && { label: 'GitHub', href: d.github.url }, d.linkedin && { label: 'LinkedIn', href: d.linkedin.url }, { label: 'Resume', href: '/resume.html' }].filter(Boolean)
+  const links = [d.github && { label: 'GitHub', href: d.github.url }, d.linkedin && { label: 'LinkedIn', href: d.linkedin.url }].filter(Boolean)
   return `<section id="hero" class="hero" aria-labelledby="hero-title">
     <div class="hero-stage" aria-hidden="true">
       <div class="hero-fallback">${chromeSphereSvg({ id: 'hf' })}</div>
@@ -98,7 +98,7 @@ export function hero(d) {
             .join('')}</ul>
         </nav>
         <p class="hero-hint" aria-hidden="true">hover or tap a node</p>
-        <p class="hero-links">${links.map((l) => `<a href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}${arrow(l.href)}${external(l.href) ? newTab : ''}</a>`).join('')}</p>
+        <p class="hero-links">${links.map((l) => `<a href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}${arrow(l.href)}${external(l.href) ? newTab : ''}</a>`).join('')}<a href="${esc(config.resume.pdf)}" target="_blank" rel="noopener">${esc(config.resume.label)} <span aria-hidden="true">↗</span><span class="sr-only"> (PDF, opens in a new tab)</span></a><button type="button" class="shell-open" id="shell-open" aria-expanded="false" aria-controls="shell-mount" hidden>${esc(config.whoami.shell)}</button></p>
       </div>
     </div>
   </section>`
@@ -125,10 +125,7 @@ export function about(d) {
         <canvas class="solid whoami-solid" data-solid="icosahedron" aria-hidden="true"></canvas>
       </div>
       <p class="about-summary" data-reveal>${esc(d.summary)}</p>
-      <div class="shell">
-        <button type="button" class="shell-open" id="shell-open" aria-expanded="false" aria-controls="shell-mount" hidden>${esc(config.whoami.shell)}</button>
-        <div id="shell-mount"></div>
-      </div>
+      <div class="shell"><div id="shell-mount"></div></div>
     </div>
   </section>`
 }
@@ -285,7 +282,7 @@ export function notes(d) {
 export function contact(d) {
   const channels = [
     ...d.socials.filter((s) => s.key !== 'website').map((s) => ({ label: s.label, href: s.url, text: displayUrl(s.url), rel: ' rel="me noopener noreferrer"', blank: true })),
-    { label: 'Resume', href: '/resume.html', text: 'resume.html', rel: '', blank: false },
+    { label: 'Resume', href: config.resume.pdf, text: config.resume.pdf.slice(1), rel: ' rel="noopener"', blank: true },
   ]
   return `<section id="contact" class="section" aria-labelledby="contact-title">
     <div class="wrap">
@@ -329,8 +326,24 @@ export function footer(d, { home = '' } = {}) {
   </footer>`
 }
 
+/**
+ * The intro overlay (home page only). Two full-screen halves, cut along the
+ * diagonal, each holding the same monogram, so when they slide apart the
+ * letters split with them. Shown only when the inline head script adds
+ * html.intro-on; src/ui/intro.js plays it and removes it.
+ */
+export function intro() {
+  const mark = `<span class="intro-mark">${[...config.intro.letters].map((c) => `<span class="intro-l">${esc(c)}</span>`).join('')}<i class="intro-caret"></i></span>`
+  return `<div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-half intro-a">${mark}</div>
+    <div class="intro-half intro-b">${mark}</div>
+    <svg class="intro-seam" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><line x1="100" y1="0" x2="0" y2="100" pathLength="1"/></svg>
+  </div>`
+}
+
 export function page(d) {
   return html([
+    intro(),
     `<a class="skip" href="#main">Skip to content</a>`,
     // Static background: shown under everything, and the whole look when WebGL is unavailable.
     `<div class="bg" aria-hidden="true"></div>`,

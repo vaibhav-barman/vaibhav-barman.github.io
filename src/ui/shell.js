@@ -1,6 +1,7 @@
 /**
  * The interactive terminal + `ask` live behind an "open shell" button in the
- * whoami section. Nothing of it loads (or runs) until it is opened, so it adds
+ * hero (next to GitHub / LinkedIn / Resume); the terminal itself opens in the
+ * whoami section and the page scrolls to it. Nothing of it loads (or runs) until it is opened, so it adds
  * nothing to the first paint or to phones that never use it. ` opens it too.
  */
 import { config } from '../config.js'

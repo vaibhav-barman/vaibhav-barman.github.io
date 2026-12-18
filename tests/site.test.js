@@ -108,10 +108,18 @@ describe('hero', () => {
     expect(hero).toMatch(/<svg class="sphere"[\s\S]*<animate /)
     const links = hero.slice(hero.indexOf('class="hero-links"'))
     for (const l of ['GitHub', 'LinkedIn', 'Resume']) expect(links).toContain(`>${l}`)
+    expect(links).toContain('href="/Vaibhav_Barman_Resume.pdf"')
   })
-  it('no longer prerenders the terminal (it loads on demand from the whoami section)', () => {
+  it('puts the open-shell button with the hero links; the terminal still loads on demand', () => {
     expect(index).not.toContain('id="terminal"')
-    expect(index).toContain('id="shell-open"')
+    const links = hero.slice(hero.indexOf('class="hero-links"'))
+    expect(links).toMatch(/^[^]*?id="shell-open"[^]*?<\/p>/)
+    expect(slice('<section id="about"', '<section id="projects"')).toContain('id="shell-mount"')
+  })
+  it('prerenders the VB intro, hidden unless the head script turns it on', () => {
+    expect(index).toContain('<div class="intro" id="intro" aria-hidden="true">')
+    expect(index.match(/class="intro-l">V</g)).toHaveLength(2)
+    expect(index).toContain("sessionStorage.getItem('vb-intro')")
   })
 })
 
@@ -246,7 +254,7 @@ describe('06 contact + footer', () => {
     expect(c).toContain('https://github.com/vaibhav-barman')
     expect(c).toContain('linkedin.com/in/vaibhavbarman')
     expect(c).toContain('href="mailto:vaibhavbarman2609@gmail.com"')
-    expect(c).toContain('href="/resume.html"')
+    expect(c).toContain('href="/Vaibhav_Barman_Resume.pdf"')
   })
   it('has a copy-email button that is hidden until JS enables it', () => {
     expect(index).toMatch(/<button type="button" class="btn copy-btn" data-copy="[^"]+" hidden>/)
