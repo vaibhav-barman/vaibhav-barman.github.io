@@ -83,7 +83,7 @@ describe('nav', () => {
 describe('hero', () => {
   const hero = slice('<section id="hero"', '<section id="about"')
   it('has the name in chrome type: light first name, heavy last name', () => {
-    expect(hero).toContain('<h1 id="hero-title" class="hero-name" aria-label="Vaibhav Barman"><strong>Vaibhav</strong> <span class="hn-last"><span>B</span>')
+    expect(hero).toContain('<h1 id="hero-title" class="hero-name"><strong>Vaibhav</strong> <span class="hn-last">Barman</span></h1>')
   })
   it('shows the subtitle and the open-to-work status from the JSON', () => {
     expect(text(hero)).toContain('AI ENGINEER / AGENTS / RAG / MCP')
