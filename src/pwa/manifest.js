@@ -11,7 +11,7 @@ export const APP_DESCRIPTION = 'Vaibhav Barman: AI engineer building agents, RAG
 
 /** Long-press / right-click jump points on the installed app's icon. `href` is relative to the base. */
 export const SHORTCUTS = [
-  { name: 'Flagship builds', short_name: 'Builds', description: 'The three agent pipelines', href: '#projects' },
+  { name: 'Flagship builds', short_name: 'Builds', description: 'The five agent pipelines', href: '#projects' },
   { name: 'Resume', short_name: 'Resume', description: 'Printable resume', href: 'resume.html' },
   { name: 'Contact', short_name: 'Contact', description: 'Email, GitHub and LinkedIn', href: '#contact' },
 ]
