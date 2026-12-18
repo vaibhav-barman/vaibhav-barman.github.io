@@ -333,11 +333,11 @@ export function footer(d, { home = '' } = {}) {
  * html.intro-on; src/ui/intro.js plays it and removes it.
  */
 export function intro() {
-  const mark = `<span class="intro-mark">${[...config.intro.letters].map((c) => `<span class="intro-l">${esc(c)}</span>`).join('')}<i class="intro-caret"></i></span>`
+  const mark = `<span class="intro-mark">${[...config.intro.letters].map((c, i) => `<span class="intro-l" style="--i:${i}"><span class="intro-g">${esc(c)}</span></span>`).join('')}<i class="intro-caret"></i></span>`
   return `<div class="intro" id="intro" aria-hidden="true">
     <div class="intro-half intro-a">${mark}</div>
     <div class="intro-half intro-b">${mark}</div>
-    <svg class="intro-seam" aria-hidden="true" focusable="false" viewBox="0 0 100 100"><line x1="100" y1="0" x2="0" y2="100" pathLength="1"/></svg>
+    <i class="intro-seam"></i>
   </div>`
 }
 

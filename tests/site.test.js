@@ -118,7 +118,7 @@ describe('hero', () => {
   })
   it('prerenders the VB intro, hidden unless the head script turns it on', () => {
     expect(index).toContain('<div class="intro" id="intro" aria-hidden="true">')
-    expect(index.match(/class="intro-l">V</g)).toHaveLength(2)
+    expect(index.match(/class="intro-g">V</g)).toHaveLength(2)
     expect(index).toContain("sessionStorage.getItem('vb-intro')")
   })
 })
