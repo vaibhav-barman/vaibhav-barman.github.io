@@ -83,7 +83,7 @@ describe('nav', () => {
 describe('hero', () => {
   const hero = slice('<section id="hero"', '<section id="about"')
   it('has the name in chrome type: light first name, heavy last name', () => {
-    expect(hero).toMatch(/<h1 id="hero-title" class="hero-name chrome sheen">Vaibhav <strong>Barman<\/strong><\/h1>/)
+    expect(hero).toContain('<h1 id="hero-title" class="hero-name" aria-label="Vaibhav Barman"><strong>Vaibhav</strong> <span class="hn-last"><span>B</span>')
   })
   it('shows the subtitle and the open-to-work status from the JSON', () => {
     expect(text(hero)).toContain('AI ENGINEER / AGENTS / RAG / MCP')
@@ -119,7 +119,8 @@ describe('hero', () => {
   it('prerenders the VB intro, hidden unless the head script turns it on', () => {
     expect(index).toContain('<div class="intro" id="intro" aria-hidden="true">')
     expect(index.match(/class="intro-g">V</g)).toHaveLength(2)
-    expect(index).toContain("sessionStorage.getItem('vb-intro')")
+    expect(index).toContain("nav.type === 'back_forward'")
+    expect(index).not.toContain('sessionStorage')
   })
 })
 

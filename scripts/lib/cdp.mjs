@@ -75,11 +75,11 @@ export async function launch({ webgl = true } = {}) {
   }
   return {
     port,
-    /** A new tab. The VB intro is marked as seen, so checks see the site at once (pass { intro: true } to keep it). */
+    /** A new tab. Pages get ?intro=off added unless they ask for it, so checks see the site at once (pass { intro: true } to keep it). */
     async newPage({ intro = false } = {}) {
       const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
       const page = connect(t.webSocketDebuggerUrl)
-      if (!intro) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: "try { sessionStorage.setItem('vb-intro', '1') } catch (e) {}" })
+      if (!intro) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: "if (!/[?&]intro=/.test(location.search)) history.replaceState(null, '', location.pathname + (location.search ? location.search + '&' : '?') + 'intro=off' + location.hash)" })
       return page
     },
     close() {
