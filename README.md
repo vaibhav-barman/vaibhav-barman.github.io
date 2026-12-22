@@ -1,11 +1,11 @@
 # vaibhav-barman.github.io
 
-My portfolio. A portfolio set in Jaipur's stone observatory, where the sundial really works.
+My portfolio. A portfolio you fall through: in by a black hole, out by a white one.
 
 **Live:** https://vaibhav-barman.github.io
 
-It is plain HTML, CSS and JavaScript. The scene is drawn live in the browser with WebGL and [three.js](https://threejs.org) (MIT), adapts its resolution to the device, and stands still for visitors who turn motion off. The page is complete without JavaScript.
+It is plain HTML, CSS and JavaScript. The scene is drawn live in the browser with WebGL, adapts its resolution to the device, and stands still for visitors who turn motion off. The page is complete without JavaScript.
 
 `npm run build` copies `site/` to `dist/`, which GitHub Pages serves.
 
-Type: Rozha One and Anek Latin (SIL Open Font License).
+Type: Computer Modern, from KaTeX (MIT).
