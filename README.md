@@ -1,6 +1,6 @@
 # vaibhav-barman.github.io
 
-My portfolio. A portfolio you can play: sand on a vibrating plate settles into his name, and every note draws a different figure.
+My portfolio. A portfolio you fall through: in by a black hole, out by a white one.
 
 **Live:** https://vaibhav-barman.github.io
 
@@ -8,4 +8,4 @@ It is plain HTML, CSS and JavaScript. The scene is drawn live in the browser wit
 
 `npm run build` copies `site/` to `dist/`, which GitHub Pages serves.
 
-Type: Special Gothic (SIL Open Font License).
+Type: Computer Modern, from KaTeX (MIT).
