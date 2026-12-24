@@ -52,7 +52,7 @@ void main(){
   float s=shade(vP,vec3(0,1,0),ign(gl_FragCoord.xy));float L=al*(E0*uLamps*mix(.35,1.,s)+uSun*uSunD.y*s*.3);
   if(uRow.z>0.){float dx=max(0.,abs(abs(p.x)-uRow.w)-10.4),dz=p.y-uRow.y-(uRow.w<1.&&p.y>19.?17.06:0.),m=mod(abs(p.x)-uRow.w+1.275,2.55)-1.275;L+=al*uRow.z*.10*(.6+.8*exp(-m*m*1.6))/(1.+dx*dx*.9+dz*dz*.5);}
   for(int i=0;i<2;i++)if(uFl[i].w>0.){vec3 d=uFl[i].xyz-vP;float q=dot(d,d);L+=uFl[i].w/(q+5.)*max(d.y,0.6)/sqrt(q)*al*.5;}
-  if(uRefOn>.5){vec2 u=gl_FragCoord.xy/uRes;u.x+=rip.x*.9/(1.+dist*.02);u.y+=rip.y*1.6/(1.+dist*.02);float lod=mix(4.4,.35,wet)+(1.-wet)*A.g;float m=textureLod(uRef,u,lod).r;if(wet<.98){m=m*.4+.3*textureLod(uRef,u+vec2(0.,.018)*(1.-wet),lod).r+.3*textureLod(uRef,u-vec2(0.,.022)*(1.-wet),lod).r;}L+=min(m,14.)*F/uGain;}
+  if(uRefOn>.01){vec2 u=gl_FragCoord.xy/uRes;u.x+=rip.x*.9/(1.+dist*.02);u.y+=rip.y*1.6/(1.+dist*.02);float lod=max(mix(4.4,.35,wet)+(1.-wet)*A.g-.47,0.);float m=textureLod(uRef,u,lod).r;if(wet<.98){m=m*.4+.3*textureLod(uRef,u+vec2(0.,.018)*(1.-wet),lod).r+.3*textureLod(uRef,u-vec2(0.,.022)*(1.-wet),lod).r;}L+=min(m,14.)*F*uRefOn/uGain;}
   L+=lampsFrom(p,max(pw,1e-4))*uLamps*smoothstep(14.,46.,uCam.y);float H=uCam.y/24.;L=mix(hz(-V),L,exp(-max(0.,dist*(1.-exp(-H))/H-40.)*.010))*uGain;o=OUT(L);}`
 
 // ---- engine plumes: closest approach between the view ray and each plume's axis, so the glow is soft from any side

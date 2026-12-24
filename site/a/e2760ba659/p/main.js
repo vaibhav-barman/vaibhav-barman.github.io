@@ -1,7 +1,8 @@
 import { createGL } from './gl.js'
 import { World } from './scene.js'
 import { Flight, introView, S } from './flight.js'
-import { drawChart, drawAtlas, KIT } from './chart.js'
+import { drawAtlas } from './chart.js'
+import { Wall } from './wall.js'
 import { Stage, smooth, clamp, isSmall } from '../shared/stage.js'
 import { projects } from '../shared/content.js'
 
@@ -25,6 +26,32 @@ class Screen extends Stage {
     if (this.w === w && this.h === h) return
     this.w = this.canvas.width = w; this.h = this.canvas.height = h; this.aspect = w / h; this.px = d; this.onResize?.(w, h, this)
   }
+  // The picture stays as sharp as this machine can hold. Speed is judged by frames that come late, never by how long a steady
+  // frame takes, so after a busy moment the sharpness always comes back, also on a 60 Hz screen.
+  start() {
+    this.size(); this.y = scrollY; this.vy = 0; this.s = this.target(); if (this.still) { this.t = 12; this.once(); return this }
+    const g = this.pace = { beat: this.beat || 16.7, every: 1, bad: 0, good: 0, calm: performance.now() + 2200, wait: 6000, stuck: 0, log: [] }; let last = performance.now(), drawn = last, win = [], k = 0
+    const tick = now => {
+      if (this.filming) return; requestAnimationFrame(tick); const raw = now - last; last = now
+      if (raw > 250) { win = []; g.calm = now + 900 } // the page was hidden or busy with something else
+      if (++k % g.every) return
+      const gap = now - drawn; drawn = now; if (gap < 250) win.push(gap); if (win.length >= 40) this.judge(win.splice(0), now)
+      this.dt = Math.min(gap / 1000, .05); this.t += this.dt; this.step(this.dt); this.render(this)
+    }
+    requestAnimationFrame(tick); return this
+  }
+  judge(w, now) {
+    const g = this.pace, sum = w.reduce((a, b) => a + b, 0), mean = sum / w.length, mid = [...w].sort((a, b) => a - b)[w.length >> 1] / g.every; if (mid < g.beat) g.beat = Math.max(mid, 4)
+    const late = w.filter(x => x > g.beat * g.every * 1.4).length / w.length; if (now < g.calm) return
+    if (late <= .10) { g.bad = 0; if (late < .05) { g.good += sum; g.from = 0 } else g.good = 0; if (g.good > g.wait && this.scale < 1 && Math.abs(this.vy) < 60) { this.to(Math.min(1, this.scale / .86), now); g.up = now } return }
+    g.good = 0; if (++g.bad < 2 || now < g.stuck) return; g.bad = 0
+    if (g.beat < 11 && g.every === 1) { g.every = 2; g.calm = now + 800; return } // a fast screen: a steady 60 beats an uneven 120
+    if (g.up && now - g.up < 9000) { g.wait = Math.min(g.wait * 3, 90000); g.up = 0 }
+    if (!g.from) { g.from = this.scale; g.gap = mean }
+    if (this.scale > this.minScale) this.to(Math.max(this.minScale, this.scale * .86), now)
+    else if (mean > g.gap * .85) { this.to(g.from, now); g.from = 0; g.stuck = now + 45000 } // fewer pixels did not help, so the machine is busy with something else: take them back
+  }
+  to(x, now) { this.scale = x > .97 ? 1 : x; this.pace.good = this.pace.bad = 0; this.pace.calm = now + 700; this.pace.log.push(+this.scale.toFixed(2)); this.size() }
 }
 const canvas = $('#sky'), gl = createGL(canvas, /[?&]film/.test(location.search)), small = isSmall()
 if (gl) start().catch(e => { console.error(e); plain() }); else plain()
@@ -45,13 +72,13 @@ async function start() {
   { const jobs = 14; let n = 0; for (const _ of world.bake()) { step('bake', ++n / jobs); await turn() } step('bake') }
   await fonts; step('font')
   world.image('atlas', drawAtlas(c => window.Pen().decal(c, (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; return k })), { format: 'r8', mips: true, aniso: 8 })
-  let chartFor = null; const chart = tall => { if (chartFor !== tall) { chartFor = tall; world.image('chart', drawChart(tall), { mips: true, aniso: 4 }) } }
   await Promise.all([models, earth])
 
   let mode = 'wait', t0 = 0, sound = null, hud = 0
+  const board = $('.board'), wall = board && !matchMedia('(prefers-reduced-motion: reduce)').matches ? new Wall(world, board) : null; if (wall) { root.classList.add('wall3d'); flight.wall = wall; document.fonts?.ready.then(() => wall.W && wall.layout()) }
   const stage = window.__stage = new Screen({
-    canvas, stack: 760, maxDpr: 1.5, startScale: small ? .9 : 1, minScale: .42, follow: 10,
-    resize: (w, h, st) => { world.resize(w, h); chart(innerWidth <= 760 || innerWidth / innerHeight < .9) },
+    canvas, stack: 760, maxDpr: 1.5, startScale: small ? .9 : 1, minScale: small ? .5 : .55, follow: 10,
+    resize: (w, h) => { world.resize(w, h); wall?.fit() },
     render(st) {
       if (mode === 'reveal') { // lamps come on one bank at a time, then the camera pulls back
         const e = st.still ? 9 : (performance.now() - t0) / 1000, fl = (a, k) => e < a ? 0 : k * (e < a + .07 ? 1 : e < a + .13 ? .25 : 1); flight.lamps = Math.min(1, fl(.12, .28) + fl(.52, .27) + fl(.86, .45)); flight.row = smooth(1.5, 2.9, e); flight.ink = .05 + .85 * (1 - smooth(.5, 1.6, e))
@@ -64,7 +91,7 @@ async function start() {
   })
   window.__flight = flight
   // where the words are on screen right now: the block of this chapter and of the next
-  const blocks = stage.els.map(e => { const d = e.querySelector(':scope > div'); return d && { name: e.dataset.scene, d, a: d.firstElementChild.classList.contains('sr') ? d.children[1] : d.firstElementChild, z: d.lastElementChild } })
+  const blocks = stage.els.map(e => { const d = e.querySelector(':scope > div'); return d && !d.classList.contains('board') && { name: e.dataset.scene, d, a: d.firstElementChild.classList.contains('sr') ? d.children[1] : d.firstElementChild, z: d.lastElementChild } })
   flight.words = st => { const W = canvas.clientWidth, H = st.tallest, i = Math.floor(st.s), o = []; for (const b of [blocks[i], blocks[i + 1]]) { if (!b) continue; const d = b.d.getBoundingClientRect(), y0 = b.a.getBoundingClientRect().top, y1 = b.z.getBoundingClientRect().bottom; if (y1 < -60 || y0 > H + 60) continue; o.push({ name: b.name, box: [(d.left + d.right) / 2 / W, 1 - (y0 + y1) / 2 / H, (d.right - d.left) / 2 / W, (y1 - y0) / 2 / H] }) } return o }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stage.filming = true; root.classList.add('no-gl') }) // the graphics chip was taken away: show the picture, come back when it does
   canvas.addEventListener('webglcontextrestored', () => location.reload())
@@ -73,23 +100,25 @@ async function start() {
   const el = { esc: $('#esc'), ship: $('#ship'), earth: $('#earth') }, clock = x => { const s = Math.abs(x) | 0, d = Math.floor(s / 86400), y = Math.floor(d / 365), p = n => String(n).padStart(2, '0'), T = x < 0 ? '−' : ''; if (y > 9999) return y > 9e6 ? 'forever' : `${y.toLocaleString('en-US')} years`; if (y) return `${y.toLocaleString('en-US')} y ${d % 365} d`; if (d) return `${T}${d} d ${Math.floor(s / 3600) % 24} h`; return `${T}${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` }
   function instruments(st) {
     const r = flight.readout(st), e = r.esc, live = st.still ? 0 : st.t % 3600; el.esc.textContent = e < 100 ? e.toFixed(2) : Math.round(e).toLocaleString('en-US'); el.ship.textContent = r.gone ? 'no signal' : clock(r.ship + live); el.earth.textContent = clock(r.earth + live)
-    if (sound) { const s = st.s, q = st.hold('lift'), f = s < 1.9 ? 0 : s < 3 ? smooth(.07, .13, q) * (1 - smooth(2.6, 3, s) * .5) : s < 4 ? .5 * (1 - smooth(.6, 1, st.hold('ascent'))) : 0; sound.set({ fire: f, night: 1 - smooth(1.8, 2.6, s), space: smooth(3.4, 4, s), near: smooth(10.3, 11, s) * .6 + st.hold('fall') * .4, gone: r.gone }) }
+    if (sound) { const s = st.s, q = st.hold('lift'), f = s < 1.9 ? 0 : s < 3 ? smooth(.07, .13, q) * (1 - smooth(2.6, 3, s) * .5) : s < 4 ? .5 * (1 - smooth(.84, .95, st.hold('ascent'))) : 0; sound.set({ fire: f, night: 1 - smooth(1.8, 2.6, s), space: smooth(3.4, 4, s), near: smooth(10.3, 11, s) * .6 + st.hold('fall') * .4, gone: r.gone }) }
   }
 
   // ---- rehearse every scene once behind the sketch: compiles pipelines, uploads textures, and times the heavy ones
-  const px = new Uint8Array(4), show = [[0, {}], [2, { lift: .5 }], [3, { ascent: .3 }], [3.75, {}], [4, {}], [5, {}], [6, {}], [7, {}], [8, {}], [9, {}], [10, {}], [11, { fall: .6 }]]; let worst = 0
-  const thr = stage.through; stage.through = () => .6
-  for (let i = 0; i < show.length; i++) { stage.fixed = show[i][0]; stage.holds = show[i][1]; stage.s = stage.fixed; let ms = 0; for (let k = 0; k < 2; k++) { const a = performance.now(); flight.render(stage); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms = performance.now() - a } worst = Math.max(worst, ms); step('warm', (i + 1) / show.length * .98); await turn() }
+  const px = new Uint8Array(4), show = [[0, {}], [2, { lift: .5 }], [3, { ascent: .3 }], [3, { ascent: .8 }], [3.75, {}], [4, {}], [5, {}], [6, {}], [7, {}], [8, {}], [9, {}], [10, {}], [11, { fall: .6 }]]; 
+  const thr = stage.through, shot = () => { const a = performance.now(); flight.render(stage); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; stage.through = () => .6
+  for (let i = 0; i < show.length; i++) { stage.fixed = show[i][0]; stage.holds = show[i][1]; stage.s = stage.fixed; for (let k = 0; k < 2; k++) shot(); step('warm', (i + 1) / show.length * .98); await turn() }
+  stage.fixed = stage.s = 2; stage.holds = { lift: .5 }; let best = 1e9, spent = 0; for (let k = 0; k < 7 && spent < 140; k++) { const ms = shot(); spent += ms; best = Math.min(best, ms) } // the heaviest moment, once the graphics chip is awake
   stage.through = thr; delete stage.fixed; delete stage.holds; stage.s = stage.target()
-  if (worst > 13) { stage.scale = Math.max(stage.minScale, stage.scale * Math.max(.6, Math.sqrt(13 / worst))); stage.size() }
+  if (best > 13) { stage.scale = Math.max(stage.minScale, stage.scale * Math.max(.6, Math.sqrt(12.5 / best))); stage.size() }
 
   // ---- hand over: the sketch on the page and the sketch on the hull are the same drawing in the same place
   const top = stage.s < .3 && !stage.still; flight.intro = top ? 1 : 0; flight.lamps = top ? 0 : 1; flight.row = top ? 0 : 1; flight.ink = top ? .9 : .05; if (top) { mode = 'hold'; flight.render(stage) }
-  step('warm'); await intro.done; root.classList.remove('no-gl'); root.classList.add('ready'); mode = top ? 'reveal' : 'fly'; t0 = performance.now(); if (top) flight.render(stage); intro.drop(); stage.start()
+  step('warm'); { const v = []; let a = 0, on = true; const f = t => { if (a) v.push(t - a); a = t; on && requestAnimationFrame(f) }; requestAnimationFrame(f); await intro.done; on = false; v.sort((a, b) => a - b); if (v.length > 7) stage.beat = Math.max(4, v[v.length >> 2]) } // how often this screen refreshes, while there is little to draw
+  root.classList.remove('no-gl'); root.classList.add('ready'); mode = top ? 'reveal' : 'fly'; t0 = performance.now(); if (top) flight.render(stage); intro.drop(); stage.start()
 
   // ---- controls
   const fly = $('#go'), stopAt = n => { const k = stage.stops[stage.names.indexOf(n)]; return [k.a - stage.vh / 2, k.b - stage.vh / 2] }; let auto = 0
-  const legs = () => { const l = stopAt('lift'), a = stopAt('ascent'), p = stopAt('triagent')[0]; return [[l[0], 1.6], [l[0] + (l[1] - l[0]) * .10, 1.0], [l[1], 7.2], [a[0], 1.7], [a[1], 6.4], [p + innerHeight * .10, 2.6]] }
+  const legs = () => { const l = stopAt('lift'), a = stopAt('ascent'), p = stopAt('triagent')[0]; return [[l[0], 1.6], [l[0] + (l[1] - l[0]) * .10, 1.0], [l[1], 7.2], [a[0], 2.5], [a[1], 10.8], [p + innerHeight * .10, 3.0]] }
   const launch = () => { // the flight flies itself until the first craft; any touch hands control back
     if (stage.still) { document.getElementById('triagent').scrollIntoView(); return }
     const id = ++auto, L = legs(); let y0 = scrollY, i = 0, t = 0, last = performance.now(); root.classList.add('auto')
@@ -99,7 +128,6 @@ async function start() {
   document.querySelectorAll('[data-launch]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); launch() }))
   for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, e => { if (!e.target.closest?.('[data-launch]')) auto++ }, { passive: true })
   const snd = $('#sound'); snd.hidden = false; snd.addEventListener('click', async () => { const on = snd.getAttribute('aria-pressed') !== 'true'; snd.setAttribute('aria-pressed', on); if (!sound) { try { sound = (await import('./sound.js')).makeSound() } catch { snd.hidden = true; return } } sound.on(on) })
-  document.querySelectorAll('.kit div').forEach((d, i) => { const on = () => { flight.chartHi = i; flight.dim = .85; stage.still && stage.once() }, off = () => { flight.dim = 0; stage.still && stage.once() }; d.addEventListener('pointerenter', on); d.addEventListener('pointerleave', off) })
   // drag a spacecraft, or the black hole at the end, to turn it
   let grab = null
   for (const s of document.querySelectorAll('.craft,#contact')) {

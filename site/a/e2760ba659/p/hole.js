@@ -8,15 +8,14 @@ float vn(vec2 p,float nx){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod
 void main(){vec2 p=uv;p.y+=.012*sin(p.x*12.566+1.3)+.007*sin(p.x*31.416+p.y*20.);float s=0.,a=.5,fx=3.,fy=17.;for(int i=0;i<6;i++){s+=a*vn(vec2(p.x*fx,p.y*fy+float(i)*7.7),fx);fx=floor(fx*1.7);fy*=2.05;a*=.62;}s/=1.22;
   float c=vn(vec2(p.x*5.,p.y*7.+3.),5.)*.6+vn(vec2(p.x*11.,p.y*15.+9.),11.)*.4,k=vn(vec2(p.x*64.,p.y*150.),64.)*.5+vn(vec2(p.x*128.,p.y*330.),128.)*.5;o=vec4(s,c,k,1.);}`
 
-export const HOLE_FN = `uniform vec3 uCam,uAx,uAy,uAz;uniform float uT,uDisc,uFlare,uStarK,uStars,uChartOn,uShipOn,uMilky;uniform sampler2D uMap,uChart,uShip,uPud;uniform vec3 uShipP,uChF,uChR,uChU;uniform mat4 uVP;uniform vec2 uChS;uniform vec3 uHi;
+export const HOLE_FN = `uniform vec3 uCam,uAx,uAy,uAz;uniform float uT,uDisc,uFlare,uStarK,uStars,uShipOn,uMilky;uniform sampler2D uMap,uShip,uPud;uniform vec3 uShipP,uStarG;uniform mat4 uVP;
 const float RIN=2.75,ROUT=12.5;
 float star(vec3 v,float S,float t){vec3 i=floor(v*S),h=h33(i+S),p=normalize(i+.2+.6*h),e=v-p;float w=h31(i+.5),m=smoothstep(.55,1.,w);return m*m*m*exp(-dot(e,e)*uStarK)*(.8+.2*sin(t*(1.+w*3.)+w*300.));}
-float cosmos(vec3 d){float l=(star(d,26.,uT)*3.+star(d.zxy,52.,uT)*1.2+star(d.yzx,96.,uT)*.5)*uStars;
+float cosmos(vec3 d){float l=(star(d,26.,uT)*uStarG.x+star(d.zxy,52.,uT)*uStarG.y+star(d.yzx,90.,uT)*uStarG.z)*uStars;if(uMilky<.004)return l;
   // the Milky Way, as a band of unresolved light cut by dust
   float b=dot(d,normalize(vec3(.34,.80,-.49)));vec2 g=vec2(atan(dot(d,normalize(vec3(.92,-.39,0.))),dot(d,normalize(cross(vec3(.34,.80,-.49),vec3(.92,-.39,0.))))),b);
   float n=texture(uPud,g*vec2(.35,.6)).r,m=texture(uPud,g*vec2(1.1,2.1)+.3).g,k=texture(uPud,g*vec2(3.7,7.)+n).b,dust=smoothstep(.42,.62,n*.5+m*.5+.10*exp(-b*b*90.)-abs(b)*.35);
   l+=uMilky*exp(-b*b*11.)*(.35+1.1*n*m)*(1.-.92*dust)*(.5+k)*.085;
-  if(uChartOn>.003){float z=dot(d,uChF);if(z>.15){vec2 q=vec2(dot(d,uChR),dot(d,uChU))/z/uChS;if(max(abs(q.x),abs(q.y))<1.){q=q*.5+.5;vec2 c=texture(uChart,q).rg;float w=max(1.-uHi.y,step(abs(floor((1.-q.y)*3.)*2.+floor(q.x*2.)-uHi.x),.5));l+=(c.r*1.2+c.g*.55)*uChartOn*mix(.25,1.,w);}}}
   return l;}
 float gas(float r,float a,out float den){float x=log(r/RIN)/log(ROUT/RIN);den=0.;if(x<0.||x>1.)return 0.;float s=0.,c=0.,e=0.;
   for(int i=0;i<2;i++){float P=22.,f=fract(uT/P+float(i)*.5),w=1.-abs(2.*f-1.),q=(a-3.4*pow(r,-1.5)*P*(f-.5))/6.2831853;vec3 t=textureLod(uMap,vec2(q,x*.86+.07),0.).rgb,t2=textureLod(uMap,vec2(q*2.+.3,x*.5+.4*float(i)),0.).rgb;s+=w*(t.r*.62+t2.r*.38);c+=w*t.g;e+=w*(t.b*.6+t2.b*.4);}
@@ -46,9 +45,9 @@ float hole(vec3 d){
 
 export const HOLE = `uniform mat4 uIVP;out vec4 o;${NOISE}${HOLE_FN}
 // The ring of light around the shadow is thinner than a pixel, so rays that graze it are split into eight.
-void main(){vec4 a=uIVP*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-uCam),e=uCam/length(uCam);float R=length(uCam),c=dot(d,e),b=R*sqrt(max(1.-c*c,0.))/sqrt(1.-1./R)/2.598076,w=max(fwidth(b),1e-5);
+void main(){vec4 a=uIVP*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w),e=uCam/length(uCam);float R=length(uCam),c=dot(d,e),b=R*sqrt(max(1.-c*c,0.))/sqrt(1.-1./R)/2.598076,w=max(fwidth(b),1e-5);
   int n=c<0.&&abs(b-1.)<w*3.+.0035?8:1;vec2 g=vec2(dFdx(b),dFdy(b));g/=max(dot(g,g),1e-12);float l=0.;vec2 px=vec2(dFdx(uv.x),dFdy(uv.y));
-  for(int i=0;i<n;i++){float f=n>1?(float(i)+.5)/8.-.5:0.;vec4 q=uIVP*vec4((uv+g*w*f*px)*2.-1.,1.,1.);l+=min(hole(normalize(q.xyz/q.w-uCam)),60.);}
+  for(int i=0;i<n;i++){float f=n>1?(float(i)+.5)/8.-.5:0.;vec4 q=uIVP*vec4((uv+g*w*f*px)*2.-1.,1.,1.);l+=min(hole(normalize(q.xyz/q.w)),60.);}
   o=vec4(l/float(n),0,0,1);}`
 export const HOLEENV = `uniform mat3 uFace;uniform vec3 uKeyD;out vec4 o;${NOISE}${HOLE_FN}
 void main(){vec3 d=normalize(uFace*vec3(uv*2.-1.,1.));float k=1.-dot(d,uKeyD),e=1.-dot(d,normalize(uKeyD*vec3(-1.,.6,1.)));o=vec4(min(hole(d),14.)+1.5*exp(-k*9.)+.7*exp(-e*26.)+.05*exp(-k*1.5),0,0,1);}`

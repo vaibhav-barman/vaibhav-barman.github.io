@@ -9,6 +9,7 @@ vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yz
 vec4 h42(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float grid16(vec2 p){ivec2 q=ivec2(p)&3;int x=q.x^q.y;return (float(((x&1)<<3)|((q.y&1)<<2)|(x&2)|((q.y&2)>>1))+.5)/16.;} // sixteen even steps in every 4 x 4 block
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 // Light is stored as l / (1 + l) while edges are averaged, so one very bright sample can't make an edge jagged.
 #define OUT(l) vec4((l)/(1.+(l)),1.,0.,1.)
