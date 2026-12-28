@@ -1,21 +1,3 @@
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
 node_modules/
 dist/
-*.tsbuildinfo
-.lighthouse/
-
-__pycache__/
-*.py[cod]
-.env
-.venv
-env/
-venv/
-*.pdf
-!public/Vaibhav_Barman_Resume.pdf
-
-# output of `npm run qa -- --shots`
-qa-shots/
